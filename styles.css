@@ -1,0 +1,946 @@
+:root {
+  --bg-night-top: #2c060a;
+  --bg-night-bottom: #630f18;
+  --parchment: #fdf6e7;
+  --parchment-deep: #f4e7cb;
+  --ink: #2c1e16;
+  --ink-muted: #5d473a;
+  --crimson: #a61e22;
+  --crimson-dark: #7d1317;
+  --pine: #194a3a;
+  --pine-light: #24634e;
+  --gold: #d4a345;
+  --gold-soft: #f5d88c;
+  --shadow-card: 0 22px 50px rgba(3, 10, 18, 0.55);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Nunito", system-ui, -apple-system, sans-serif;
+  color: var(--parchment);
+  background: radial-gradient(circle at 50% 0%, #991b24 0%, var(--bg-night-bottom) 46%, var(--bg-night-top) 100%);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* Lienzo de nieve */
+#snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Botón para controlar la nieve */
+.snow-toggle {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 20;
+  background: rgba(68, 10, 16, 0.8);
+  color: var(--parchment);
+  border: 1px solid rgba(212, 163, 69, 0.55);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.snow-toggle:hover {
+  transform: translateY(-1px);
+  background: rgba(25, 74, 58, 0.9);
+}
+
+.page-wrapper {
+  position: relative;
+  z-index: 2;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 36px 20px 48px;
+}
+
+/* Encabezado Estación del Polo Norte */
+.station-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.station-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(212, 163, 69, 0.14);
+  border: 1px solid rgba(212, 163, 69, 0.45);
+  color: var(--gold-soft);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 14px;
+}
+
+.badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 8px #4ade80;
+}
+
+.station-header h1 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(2rem, 4.5vw, 3.1rem);
+  margin: 0 0 10px;
+  color: #fff8ea;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+}
+
+.subtitle {
+  max-width: 650px;
+  margin: 0 auto 22px;
+  color: #d7e3ea;
+  font-size: 1.03rem;
+}
+
+/* Tablero ferroviario */
+.railway-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  background: rgba(52, 7, 12, 0.74);
+  border: 1px solid rgba(212, 163, 69, 0.38);
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+}
+
+.board-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.board-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--gold-soft);
+  font-weight: 700;
+}
+
+.board-value {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.status-ontime {
+  color: #86efac;
+}
+
+/* Escena del tren */
+.train-scene {
+  overflow: hidden;
+  padding: 4px 0 6px;
+}
+
+.train-track-wrapper {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.polar-train {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+  animation: train-chug 2.8s ease-in-out infinite;
+}
+
+.steam {
+  animation: steam-rise 2.4s ease-out infinite;
+  transform-origin: center;
+}
+
+.steam-2 {
+  animation-delay: 0.5s;
+}
+
+.steam-3 {
+  animation-delay: 1s;
+}
+
+@keyframes train-chug {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes steam-rise {
+  0% {
+    opacity: 0.75;
+    transform: translate(0, 0) scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(26px, -16px) scale(1.35);
+  }
+}
+
+/* Distribución de dos columnas: formulario/respuesta + panel derecho */
+.workspace-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.95fr);
+  gap: 26px;
+  align-items: start;
+}
+
+/* Contenedor principal */
+.mail-container {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* Tarjeta de carta (Formulario) */
+.letter-card,
+.reply-card {
+  position: relative;
+  background: var(--parchment);
+  color: var(--ink);
+  border-radius: 16px;
+  padding: 32px 30px 30px;
+  box-shadow: var(--shadow-card);
+  border: 2px solid rgba(212, 163, 69, 0.55);
+  overflow: hidden;
+}
+
+/* Borde estilo correo aéreo navideño */
+.airmail-border {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--crimson),
+    var(--crimson) 16px,
+    #fdf6e7 16px,
+    #fdf6e7 26px,
+    var(--pine) 26px,
+    var(--pine) 42px,
+    #fdf6e7 42px,
+    #fdf6e7 52px
+  );
+}
+
+.letter-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 6px;
+  margin-bottom: 22px;
+}
+
+.postmark {
+  flex-shrink: 0;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  border: 2.5px dashed var(--crimson);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-10deg);
+  color: var(--crimson);
+  background: rgba(166, 30, 34, 0.04);
+  text-align: center;
+  padding: 6px;
+}
+
+.postmark-ring {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+}
+
+.postmark-sub {
+  font-size: 0.62rem;
+  font-weight: 700;
+  margin-top: 4px;
+  border-top: 1px solid rgba(166, 30, 34, 0.45);
+  padding-top: 3px;
+}
+
+.letter-header h2 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.65rem;
+  margin: 0 0 4px;
+  color: var(--crimson-dark);
+}
+
+.letter-intro {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.96rem;
+}
+
+/* Formulario */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  font-weight: 700;
+  font-size: 0.92rem;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+
+.form-group input,
+.form-group textarea {
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1.5px solid #d5c3a5;
+  background: #fffdf8;
+  color: var(--ink);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--pine);
+  box-shadow: 0 0 0 3px rgba(25, 74, 58, 0.16);
+}
+
+.form-group input.invalid,
+.form-group textarea.invalid {
+  border-color: var(--crimson);
+  box-shadow: 0 0 0 3px rgba(166, 30, 34, 0.14);
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.textarea-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 5px;
+  gap: 10px;
+}
+
+.field-error {
+  color: var(--crimson);
+  font-size: 0.83rem;
+  font-weight: 700;
+  min-height: 1.1em;
+}
+
+.char-counter {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  margin-left: auto;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.btn-send {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, var(--crimson) 0%, var(--crimson-dark) 100%);
+  color: #fffdf8;
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  padding: 13px 24px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(125, 19, 23, 0.3);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.btn-send:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(125, 19, 23, 0.38);
+}
+
+.btn-send:active {
+  transform: translateY(0);
+}
+
+/* Tarjeta de respuesta de Santa */
+.reply-card {
+  background: linear-gradient(180deg, #fffaf0 0%, var(--parchment-deep) 100%);
+  border: 2px solid var(--gold);
+  animation: reply-reveal 0.55s ease-out;
+}
+
+.reply-card.hidden {
+  display: none;
+}
+
+@keyframes reply-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.wax-seal {
+  position: absolute;
+  top: 22px;
+  right: 24px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #d63338 0%, var(--crimson) 60%, #6d1013 100%);
+  border: 2px solid #f2c97d;
+  box-shadow: 0 6px 14px rgba(109, 16, 19, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(8deg);
+}
+
+.wax-seal span {
+  font-family: "Playfair Display", serif;
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: #fce8bd;
+}
+
+.reply-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-right: 70px;
+  margin-bottom: 10px;
+}
+
+.reply-stamp {
+  background: var(--pine);
+  color: #fdf6e7;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+
+.reply-ticket {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.reply-heading {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.6rem;
+  color: var(--crimson-dark);
+  margin: 6px 0 16px;
+  padding-right: 70px;
+}
+
+.reply-body {
+  background: rgba(255, 255, 255, 0.58);
+  border-left: 4px solid var(--crimson);
+  border-radius: 0 10px 10px 0;
+  padding: 18px 20px;
+  font-size: 1.03rem;
+  color: var(--ink);
+}
+
+.reply-body p {
+  margin: 0 0 12px;
+}
+
+.reply-body p:last-child {
+  margin-bottom: 0;
+}
+
+.reply-pd {
+  background: rgba(25, 74, 58, 0.08);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.95rem;
+  color: var(--pine);
+}
+
+.reply-signature {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px dashed rgba(93, 71, 58, 0.35);
+}
+
+.signature-text {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+}
+
+.signature-name {
+  font-family: "Caveat", cursive;
+  font-size: 2.15rem;
+  font-weight: 700;
+  color: var(--crimson-dark);
+  margin: 2px 0 0;
+  line-height: 1.1;
+}
+
+.signature-role {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--pine);
+}
+
+.reply-actions {
+  margin-top: 18px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--pine);
+  border: 1.5px solid var(--pine);
+  border-radius: 10px;
+  padding: 9px 16px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-secondary:hover {
+  background: var(--pine);
+  color: #fffdf8;
+}
+
+.station-footer {
+  text-align: center;
+  margin-top: 30px;
+  color: #bfd0db;
+  font-size: 0.88rem;
+}
+
+/* Panel derecho: Buzón de cartas guardadas */
+.history-panel {
+  position: sticky;
+  top: 24px;
+  background: rgba(62, 10, 16, 0.86);
+  border: 1.5px solid rgba(212, 163, 69, 0.5);
+  border-radius: 16px;
+  padding: 20px 18px;
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(8px);
+}
+
+.history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid rgba(212, 163, 69, 0.28);
+}
+
+.history-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.history-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.history-header h2 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.28rem;
+  margin: 0;
+  color: #fff8ea;
+}
+
+.history-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: #c5d6e0;
+}
+
+.history-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.history-count {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--crimson);
+  border: 1px solid var(--gold);
+  color: #fffdf8;
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-clear-history {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f5d88c;
+  border: 1px solid rgba(212, 163, 69, 0.45);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-clear-history:hover {
+  background: var(--crimson);
+  color: #fff;
+}
+
+.btn-clear-history.hidden {
+  display: none;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.history-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.history-list::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 999px;
+}
+
+.history-list::-webkit-scrollbar-thumb {
+  background: rgba(212, 163, 69, 0.5);
+  border-radius: 999px;
+}
+
+.history-empty {
+  text-align: center;
+  padding: 32px 16px;
+  color: #c9d8e2;
+  border: 1.5px dashed rgba(212, 163, 69, 0.35);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.empty-emoji {
+  display: block;
+  font-size: 2rem;
+  margin-bottom: 8px;
+}
+
+.history-empty p {
+  margin: 0 0 6px;
+  font-weight: 700;
+  color: #fff8ea;
+}
+
+.history-empty small {
+  color: #b7cad6;
+  font-size: 0.84rem;
+}
+
+/* Tarjeta individual de carta guardada */
+.saved-letter-card {
+  background: var(--parchment);
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 14px 15px;
+  border: 1.5px solid rgba(212, 163, 69, 0.7);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+  animation: reply-reveal 0.35s ease-out;
+}
+
+.saved-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px dashed rgba(93, 71, 58, 0.28);
+}
+
+.saved-sender {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: var(--crimson-dark);
+}
+
+.saved-ticket {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--pine);
+  background: rgba(25, 74, 58, 0.1);
+  border: 1px solid rgba(25, 74, 58, 0.25);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.saved-section-label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+}
+
+.saved-original-box {
+  background: rgba(255, 255, 255, 0.72);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 8px 8px 0;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+}
+
+.saved-original-box .saved-section-label {
+  color: var(--ink-muted);
+}
+
+.saved-original-text {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.saved-reply-box {
+  background: rgba(25, 74, 58, 0.08);
+  border-left: 3px solid var(--crimson);
+  border-radius: 0 8px 8px 0;
+  padding: 9px 10px;
+}
+
+.saved-reply-box .saved-section-label {
+  color: var(--crimson-dark);
+}
+
+.saved-reply-text {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink);
+  line-height: 1.48;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+@media (max-width: 960px) {
+  .workspace-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .history-panel {
+    position: static;
+  }
+
+  .history-list {
+    max-height: 520px;
+  }
+}
+
+/* Responsivo */
+@media (max-width: 680px) {
+  .page-wrapper {
+    padding: 24px 14px 36px;
+  }
+
+  .letter-card,
+  .reply-card {
+    padding: 24px 18px 22px;
+  }
+
+  .letter-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .form-actions,
+  .reply-actions {
+    justify-content: stretch;
+  }
+
+  .btn-send,
+  .btn-secondary {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .wax-seal {
+    width: 48px;
+    height: 48px;
+    top: 16px;
+    right: 16px;
+  }
+
+  .wax-seal span {
+    font-size: 1.35rem;
+  }
+}
+
+/* Notificación animada estilo Norte (El Origen de los Guardianes) */
+.santa-toast-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.santa-toast-overlay.show {
+  visibility: visible;
+  opacity: 1;
+}
+
+.santa-toast-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transform: scale(0.12);
+  opacity: 0;
+  filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.65));
+}
+
+.santa-toast-overlay.show .santa-toast-badge {
+  animation: guardian-notify 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.guardian-santa-svg {
+  width: 210px;
+  height: 210px;
+  display: block;
+}
+
+.santa-toast-text {
+  background: linear-gradient(135deg, var(--crimson) 0%, var(--crimson-dark) 100%);
+  color: #fff8ea;
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  padding: 8px 20px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+@keyframes guardian-notify {
+  0% {
+    opacity: 0;
+    transform: scale(0.12);
+  }
+  22% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  32% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .polar-train,
+  .steam,
+  .reply-card {
+    animation: none;
+  }
+}

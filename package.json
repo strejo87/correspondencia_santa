@@ -1,0 +1,13 @@
+{
+  "name": "correspondencia-santa",
+  "version": "1.0.0",
+  "description": "Correo de Santa Claus con Expreso del Polo Norte y respuestas generadas con Vertex AI (@google/genai)",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0"
+  }
+}

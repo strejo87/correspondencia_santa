@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Correo de Santa • Expreso del Polo Norte</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Lienzo para el efecto de nieve -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Notificación animada estilo Norte (El Origen de los Guardianes) al enviar -->
+  <div id="santa-toast-overlay" class="santa-toast-overlay" aria-hidden="true">
+    <div class="santa-toast-badge">
+      <svg
+        class="guardian-santa-svg"
+        viewBox="0 0 240 240"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <!-- Resplandor mágico detrás -->
+        <circle cx="120" cy="120" r="102" fill="url(#guardianGlow)" />
+        <circle cx="120" cy="120" r="92" stroke="#d4a345" stroke-width="3" stroke-dasharray="8 6" />
+
+        <!-- Espadas cruzadas detrás (estilo Norte) -->
+        <g stroke="#dce6f0" stroke-width="6" stroke-linecap="round">
+          <line x1="48" y1="54" x2="192" y2="186" />
+          <line x1="192" y1="54" x2="48" y2="186" />
+        </g>
+        <g stroke="#d4a345" stroke-width="7" stroke-linecap="round">
+          <line x1="42" y1="176" x2="62" y2="194" />
+          <line x1="178" y1="194" x2="198" y2="176" />
+        </g>
+
+        <!-- Abrigo cosaco rojo y piel gris/blanca -->
+        <path
+          d="M52 204 C56 156, 82 140, 120 140 C158 140, 184 156, 188 204 Z"
+          fill="#8f171b"
+          stroke="#d4a345"
+          stroke-width="3"
+        />
+        <!-- Cuello de piel -->
+        <path
+          d="M66 152 Q120 174 174 152 Q166 132 120 134 Q74 132 66 152 Z"
+          fill="#d9dfe6"
+          stroke="#9aa5b1"
+          stroke-width="2"
+        />
+        <!-- Brazos fuertes con tatuajes ("NAUGHTY / NICE") -->
+        <ellipse cx="64" cy="176" rx="18" ry="13" transform="rotate(-18 64 176)" fill="#f3c6a5" stroke="#b98362" stroke-width="2" />
+        <ellipse cx="176" cy="176" rx="18" ry="13" transform="rotate(18 176 176)" fill="#f3c6a5" stroke="#b98362" stroke-width="2" />
+        <path d="M54 174 Q64 170 73 175" stroke="#2c4a6b" stroke-width="2.5" stroke-linecap="round" />
+        <path d="M167 175 Q176 170 186 174" stroke="#2c4a6b" stroke-width="2.5" stroke-linecap="round" />
+
+        <!-- Cabeza -->
+        <circle cx="120" cy="100" r="36" fill="#f3c6a5" />
+        <!-- Mejillas sonrojadas -->
+        <ellipse cx="98" cy="106" rx="7" ry="4.5" fill="rgba(214, 72, 72, 0.35)" />
+        <ellipse cx="142" cy="106" rx="7" ry="4.5" fill="rgba(214, 72, 72, 0.35)" />
+
+        <!-- Ojos azules intensos y cejas gruesas -->
+        <circle cx="105" cy="94" r="4" fill="#1d3557" />
+        <circle cx="135" cy="94" r="4" fill="#1d3557" />
+        <circle cx="106.5" cy="92.5" r="1.3" fill="#ffffff" />
+        <circle cx="136.5" cy="92.5" r="1.3" fill="#ffffff" />
+        <path d="M92 85 Q105 78 115 86" stroke="#f8fafc" stroke-width="6" stroke-linecap="round" />
+        <path d="M125 86 Q135 78 148 85" stroke="#f8fafc" stroke-width="6" stroke-linecap="round" />
+
+        <!-- Barba cosaca tupida y bigote imponente -->
+        <path
+          d="M84 104 C80 144, 100 172, 120 176 C140 172, 160 144, 156 104 C146 118, 134 122, 120 122 C106 122, 94 118, 84 104 Z"
+          fill="#f8fafc"
+          stroke="#cbd5e1"
+          stroke-width="2"
+        />
+        <!-- Bigote -->
+        <path
+          d="M120 107 C106 102, 90 108, 82 119 C96 120, 110 118, 120 113 C130 118, 144 120, 158 119 C150 108, 134 102, 120 107 Z"
+          fill="#ffffff"
+          stroke="#cbd5e1"
+          stroke-width="1.5"
+        />
+        <!-- Nariz -->
+        <ellipse cx="120" cy="101" rx="7" ry="5.5" fill="#e5988b" />
+
+        <!-- Gorro cosaco de piel con corona roja -->
+        <path d="M84 74 C88 46, 152 46, 156 74 Z" fill="#9e1b1b" stroke="#d4a345" stroke-width="2.5" />
+        <rect x="78" y="64" width="84" height="20" rx="10" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2" />
+
+        <defs>
+          <radialGradient id="guardianGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(120 120) rotate(90) scale(102)">
+            <stop stop-color="#2c5364" />
+            <stop offset="1" stop-color="#0b1d26" stop-opacity="0.92" />
+          </radialGradient>
+        </defs>
+      </svg>
+      <div class="santa-toast-text">¡Carta enviada al Taller!</div>
+    </div>
+  </div>
+
+  <!-- Botón discreto para pausar o reanudar la nieve -->
+  <button
+    id="toggle-snow"
+    class="snow-toggle"
+    type="button"
+    aria-pressed="true"
+    title="Pausar o activar la nieve"
+  >
+    ❄️ Nieve: Activa
+  </button>
+
+  <div class="page-wrapper">
+    <!-- Encabezado con temática de Estación del Polo Norte -->
+    <header class="station-header">
+      <div class="station-badge">
+        <span class="badge-dot"></span>
+        ESTACIÓN CENTRAL DEL POLO NORTE • ANDÉN 25
+      </div>
+      <h1>Correo Oficial de Santa Claus</h1>
+      <p class="subtitle">
+        Servicio Postal Aéreo y Ferroviario del <strong>Expreso Polar</strong> — Entregando cartas directo al taller entre montañas de nieve y chocolate caliente.
+      </p>
+
+      <!-- Tablero ferroviario navideño -->
+      <div class="railway-board" aria-label="Información del tren del Polo Norte">
+        <div class="board-item">
+          <span class="board-label">TREN</span>
+          <span class="board-value">Expreso del Norte #1225</span>
+        </div>
+        <div class="board-item">
+          <span class="board-label">RUTA</span>
+          <span class="board-value">Tu Casa ➔ Taller de Santa</span>
+        </div>
+        <div class="board-item">
+          <span class="board-label">COMBUSTIBLE</span>
+          <span class="board-value">Vapor de Menta y Villancicos</span>
+        </div>
+        <div class="board-item">
+          <span class="board-label">ESTADO</span>
+          <span class="board-value status-ontime">● En Vía (A Tiempo)</span>
+        </div>
+      </div>
+
+      <!-- Ilustración SVG del tren navideño sobre vías nevadas -->
+      <div class="train-scene" aria-hidden="true">
+        <div class="train-track-wrapper">
+          <svg
+            class="polar-train"
+            viewBox="0 0 640 120"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <!-- Humo/vapor animado -->
+            <circle class="steam steam-1" cx="135" cy="24" r="10" fill="rgba(255,255,255,0.65)" />
+            <circle class="steam steam-2" cx="155" cy="16" r="13" fill="rgba(255,255,255,0.45)" />
+            <circle class="steam steam-3" cx="180" cy="12" r="16" fill="rgba(255,255,255,0.28)" />
+
+            <!-- Vagón de correo (derecha) -->
+            <g transform="translate(360, 28)">
+              <rect x="0" y="12" width="165" height="52" rx="6" fill="#8f1d1d" stroke="#d4a345" stroke-width="2.5" />
+              <rect x="-4" y="6" width="173" height="10" rx="4" fill="#1b4d3e" stroke="#d4a345" stroke-width="2" />
+              <!-- Ventanas iluminadas -->
+              <rect x="16" y="24" width="22" height="18" rx="3" fill="#ffe799" stroke="#d4a345" stroke-width="1.5" />
+              <rect x="127" y="24" width="22" height="18" rx="3" fill="#ffe799" stroke="#d4a345" stroke-width="1.5" />
+              <!-- Texto del vagón -->
+              <text x="82.5" y="38" text-anchor="middle" fill="#fdf6e7" font-family="Playfair Display, serif" font-size="10.5" font-weight="700">
+                CORREO POLAR
+              </text>
+              <text x="82.5" y="51" text-anchor="middle" fill="#f7d58b" font-family="Nunito, sans-serif" font-size="7.5" font-weight="700">
+                ★ CARTAS PARA SANTA ★
+              </text>
+              <!-- Ruedas -->
+              <circle cx="30" cy="70" r="10" fill="#222" stroke="#d4a345" stroke-width="2.5" />
+              <circle cx="30" cy="70" r="3" fill="#d4a345" />
+              <circle cx="135" cy="70" r="10" fill="#222" stroke="#d4a345" stroke-width="2.5" />
+              <circle cx="135" cy="70" r="3" fill="#d4a345" />
+            </g>
+
+            <!-- Enganche -->
+            <rect x="342" y="74" width="22" height="5" rx="2" fill="#d4a345" />
+
+            <!-- Ténder de carbón/regalos -->
+            <g transform="translate(245, 38)">
+              <rect x="0" y="14" width="98" height="40" rx="5" fill="#1b4d3e" stroke="#d4a345" stroke-width="2.5" />
+              <!-- Regalos asomando -->
+              <rect x="14" y="3" width="18" height="13" rx="2" fill="#c92a2a" stroke="#ffd43b" stroke-width="1.5" />
+              <rect x="38" y="0" width="22" height="16" rx="2" fill="#d4a345" stroke="#fff" stroke-width="1.5" />
+              <rect x="66" y="4" width="16" height="12" rx="2" fill="#e67700" stroke="#ffd43b" stroke-width="1.5" />
+              <circle cx="24" cy="60" r="10" fill="#222" stroke="#d4a345" stroke-width="2.5" />
+              <circle cx="74" cy="60" r="10" fill="#222" stroke="#d4a345" stroke-width="2.5" />
+            </g>
+
+            <!-- Enganche -->
+            <rect x="227" y="74" width="22" height="5" rx="2" fill="#d4a345" />
+
+            <!-- Locomotora (izquierda) -->
+            <g transform="translate(80, 22)">
+              <!-- Cabina -->
+              <rect x="92" y="12" width="54" height="58" rx="4" fill="#9e1b1b" stroke="#d4a345" stroke-width="2.5" />
+              <rect x="86" y="6" width="66" height="9" rx="3" fill="#1b4d3e" stroke="#d4a345" stroke-width="2" />
+              <rect x="104" y="22" width="28" height="22" rx="3" fill="#ffe799" stroke="#d4a345" stroke-width="2" />
+              <!-- Caldera -->
+              <rect x="26" y="30" width="68" height="38" rx="6" fill="#1b4d3e" stroke="#d4a345" stroke-width="2.5" />
+              <rect x="26" y="30" width="14" height="38" rx="4" fill="#222" stroke="#d4a345" stroke-width="2" />
+              <!-- Chimenea -->
+              <path d="M44 10 L58 10 L55 30 L47 30 Z" fill="#222" stroke="#d4a345" stroke-width="2" />
+              <rect x="41" y="7" width="20" height="5" rx="2" fill="#d4a345" />
+              <!-- Farol delantero -->
+              <circle cx="22" cy="44" r="6" fill="#ffe799" stroke="#d4a345" stroke-width="2" />
+              <!-- Quitanieves delantero -->
+              <polygon points="26,68 4,76 26,76" fill="#9e1b1b" stroke="#d4a345" stroke-width="2" />
+              <!-- Ruedas locomotora -->
+              <circle cx="46" cy="74" r="10" fill="#222" stroke="#d4a345" stroke-width="2.5" />
+              <circle cx="76" cy="74" r="10" fill="#222" stroke="#d4a345" stroke-width="2.5" />
+              <circle cx="118" cy="72" r="13" fill="#222" stroke="#d4a345" stroke-width="3" />
+              <circle cx="118" cy="72" r="4" fill="#d4a345" />
+            </g>
+
+            <!-- Vías nevadas -->
+            <line x1="10" y1="106" x2="630" y2="106" stroke="#d4a345" stroke-width="3" />
+            <line x1="10" y1="112" x2="630" y2="112" stroke="rgba(255,255,255,0.55)" stroke-width="4" stroke-dasharray="14 10" />
+          </svg>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace-layout">
+      <main class="mail-container">
+        <!-- Tarjeta de formulario: Carta a Santa -->
+      <section class="letter-card" aria-labelledby="form-title">
+        <div class="airmail-border" aria-hidden="true"></div>
+
+        <div class="letter-header">
+          <div class="postmark">
+            <span class="postmark-ring">POLO NORTE</span>
+            <span class="postmark-sub">VÍA EXPRESO</span>
+          </div>
+          <div>
+            <h2 id="form-title">Escribe tu Carta a Santa</h2>
+            <p class="letter-intro">
+              Sube tu mensaje al próximo vagón postal. ¡Los duendes clasificadores y Santa leen cada carta con lupa mágica!
+            </p>
+          </div>
+        </div>
+
+        <form id="santa-form" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="sender-name">Tu Nombre</label>
+              <input
+                type="text"
+                id="sender-name"
+                name="name"
+                placeholder="Ej. Sofía Martínez"
+                required
+                maxlength="80"
+              />
+              <span class="field-error" id="error-name" role="alert"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="sender-city">Tu Ciudad</label>
+              <input
+                type="text"
+                id="sender-city"
+                name="ciudad"
+                placeholder="Ej. Ciudad de México"
+                required
+                maxlength="80"
+              />
+              <span class="field-error" id="error-city" role="alert"></span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="sender-email">Tu Correo Electrónico</label>
+            <input
+              type="email"
+              id="sender-email"
+              name="email"
+              placeholder="Ej. sofia@ejemplo.com"
+              required
+              maxlength="120"
+            />
+            <span class="field-error" id="error-email" role="alert"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="sender-message">Tu Mensaje para Santa</label>
+            <textarea
+              id="sender-message"
+              name="message"
+              rows="5"
+              placeholder="Querido Santa, este año me he portado (casi siempre) bien y me gustaría contarte..."
+              required
+              maxlength="1500"
+            ></textarea>
+            <div class="textarea-footer">
+              <span class="field-error" id="error-message" role="alert"></span>
+              <span class="char-counter" id="char-counter">0 / 1500</span>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-send" id="submit-btn">
+              <span class="btn-icon">🚂</span>
+              Enviar Carta por el Expreso Polar
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Respuesta de Santa (aparece abajo tras enviar el mensaje) -->
+      <section
+        id="santa-reply-section"
+        class="reply-card hidden"
+        aria-live="polite"
+        aria-labelledby="reply-title"
+      >
+        <div class="wax-seal" aria-hidden="true" title="Sello Oficial de Santa">
+          <span>S</span>
+        </div>
+
+        <div class="reply-meta">
+          <span class="reply-stamp">📬 RESPUESTA URGENTE DEL POLO NORTE</span>
+          <span class="reply-ticket" id="reply-ticket-id">Boleto Postal #NP-2026</span>
+        </div>
+
+        <h2 id="reply-title" class="reply-heading">¡Jo, jo, jo! Carta recibida en el Taller</h2>
+
+        <div id="reply-body" class="reply-body">
+          <!-- El contenido generado por JS aparecerá aquí -->
+        </div>
+
+        <div class="reply-signature">
+          <p class="signature-text">Con cariño navideño y aroma a galletas de jengibre,</p>
+          <p class="signature-name">Santa Claus 🎅</p>
+          <p class="signature-role">Conductor Honorario del Expreso del Polo Norte</p>
+        </div>
+
+        <div class="reply-actions">
+          <button type="button" id="new-letter-btn" class="btn-secondary">
+            ✉️ Escribir otra carta
+          </button>
+        </div>
+      </section>
+      </main>
+
+      <!-- Panel derecho: Historial de cartas guardadas (sin correo) -->
+      <aside class="history-panel" aria-labelledby="history-title">
+        <div class="history-header">
+          <div class="history-title-group">
+            <span class="history-icon" aria-hidden="true">📮</span>
+            <div>
+              <h2 id="history-title">Buzón del Expreso</h2>
+              <p class="history-subtitle">Cartas entregadas al Polo Norte</p>
+            </div>
+          </div>
+          <div class="history-controls">
+            <span id="history-count" class="history-count">0</span>
+            <button
+              type="button"
+              id="clear-history-btn"
+              class="btn-clear-history hidden"
+              title="Vaciar el buzón de cartas guardadas"
+            >
+              Limpiar
+            </button>
+          </div>
+        </div>
+
+        <div id="history-list" class="history-list" aria-live="polite">
+          <div class="history-empty">
+            <span class="empty-emoji" aria-hidden="true">🚂</span>
+            <p>El vagón postal aún está vacío.</p>
+            <small>Envía tu primera carta para guardarla aquí junto con la respuesta de Santa.</small>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="station-footer">
+      <p>
+        🚂 Estación Ferroviaria del Polo Norte • Despacho Postal de Santa Claus • ¡Feliz Navidad!
+      </p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
