@@ -22,5 +22,7 @@ export interface CartaPublica {
   nombre: string;
   ciudad: string;
   respuesta: string;
+  nivel_espiritu_navideno: number | null;
+  personalidad: string | null;
   createdAt: string | null;
 }

@@ -7,6 +7,8 @@ interface RecentLetter {
   nombre: string;
   ciudad: string;
   respuesta: string;
+  nivel_espiritu_navideno?: number | null;
+  personalidad?: string | null;
   createdAt: string | null;
 }
 
@@ -57,6 +59,8 @@ export default function SantaMailApp() {
   const [replyVisible, setReplyVisible] = useState(false);
   const [replyTicketId, setReplyTicketId] = useState("Boleto Postal #NP-2026");
   const [replyBlocks, setReplyBlocks] = useState<string[]>([]);
+  const [replySpirit, setReplySpirit] = useState<number | null>(null);
+  const [replyPersonality, setReplyPersonality] = useState<string | null>(null);
 
   const [recentLetters, setRecentLetters] = useState<RecentLetter[]>([]);
   const [loadingRecent, setLoadingRecent] = useState(true);
@@ -301,6 +305,8 @@ export default function SantaMailApp() {
 
       const data = (await res.json()) as {
         respuesta?: string;
+        nivel_espiritu_navideno?: number;
+        personalidad?: string;
         detail?: string;
         error?: string;
       };
@@ -321,6 +327,16 @@ export default function SantaMailApp() {
 
       setReplyTicketId(`Boleto Postal #${ticketNum}`);
       setReplyBlocks(blocks);
+      setReplySpirit(
+        typeof data.nivel_espiritu_navideno === "number"
+          ? data.nivel_espiritu_navideno
+          : null
+      );
+      setReplyPersonality(
+        typeof data.personalidad === "string" && data.personalidad.trim()
+          ? data.personalidad.trim()
+          : null
+      );
       setReplyVisible(true);
       triggerGuardianToast();
       void fetchRecentLetters();
@@ -338,6 +354,8 @@ export default function SantaMailApp() {
       setReplyBlocks([
         `¡Vaya! El Expreso Polar tuvo un contratiempo en la vía: ${message}`,
       ]);
+      setReplySpirit(null);
+      setReplyPersonality(null);
       setReplyVisible(true);
       window.setTimeout(() => {
         replySectionRef.current?.scrollIntoView({
@@ -359,6 +377,8 @@ export default function SantaMailApp() {
     setErrorCity("");
     setErrorEmail("");
     setErrorMessage("");
+    setReplySpirit(null);
+    setReplyPersonality(null);
     setReplyVisible(false);
     nameInputRef.current?.focus();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1042,6 +1062,21 @@ export default function SantaMailApp() {
                 ¡Jo, jo, jo! Carta recibida en el Taller
               </h2>
 
+              {replySpirit !== null || replyPersonality ? (
+                <div className="saved-fun-tags reply-fun-tags">
+                  {replySpirit !== null ? (
+                    <span className="saved-spirit-badge">
+                      ✨ Espíritu navideño: {replySpirit}/10
+                    </span>
+                  ) : null}
+                  {replyPersonality ? (
+                    <span className="saved-personality-badge">
+                      🎄 {replyPersonality}
+                    </span>
+                  ) : null}
+                </div>
+              ) : null}
+
               <div id="reply-body" className="reply-body">
                 {replyBlocks.map((block, index) => (
                   <p
@@ -1151,6 +1186,24 @@ export default function SantaMailApp() {
                         {formatCreatedAt(item.createdAt)}
                       </span>
                     </div>
+
+                    {item.nivel_espiritu_navideno !== undefined &&
+                    item.nivel_espiritu_navideno !== null ||
+                    item.personalidad ? (
+                      <div className="saved-fun-tags">
+                        {item.nivel_espiritu_navideno !== undefined &&
+                        item.nivel_espiritu_navideno !== null ? (
+                          <span className="saved-spirit-badge">
+                            ✨ Espíritu navideño: {item.nivel_espiritu_navideno}/10
+                          </span>
+                        ) : null}
+                        {item.personalidad ? (
+                          <span className="saved-personality-badge">
+                            🎄 {item.personalidad}
+                          </span>
+                        ) : null}
+                      </div>
+                    ) : null}
 
                     <div className="saved-reply-box">
                       <span className="saved-section-label">

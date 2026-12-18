@@ -16,10 +16,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const cleanNombre = nombre.trim();
+    const cleanNombre = nombre.trim().slice(0, 80);
     const cleanCiudad =
-      typeof ciudad === "string" && ciudad.trim() ? ciudad.trim() : "tu ciudad";
-    const cleanCarta = carta.trim();
+      typeof ciudad === "string" && ciudad.trim()
+        ? ciudad.trim().slice(0, 80)
+        : "Algún lugar del mundo";
+    const cleanCarta = carta.trim().slice(0, 1500);
 
     if (cleanNombre.length < 2 || cleanCarta.length < 5) {
       return NextResponse.json(
@@ -28,9 +30,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const respuesta = await generateSantaReply(cleanNombre, cleanCiudad, cleanCarta);
+    const santaResult = await generateSantaReply(
+      cleanNombre,
+      cleanCiudad,
+      cleanCarta
+    );
 
-    if (!respuesta) {
+    if (!santaResult || !santaResult.respuesta) {
       return NextResponse.json(
         { error: "Santa no pudo redactar la respuesta en este momento." },
         { status: 502 }
@@ -43,14 +49,23 @@ export async function POST(req: NextRequest) {
         nombre: cleanNombre,
         ciudad: cleanCiudad,
         carta: cleanCarta,
-        respuesta,
+        respuesta: santaResult.respuesta,
+        nivel_espiritu_navideno: santaResult.nivel_espiritu_navideno,
+        personalidad: santaResult.personalidad,
         createdAt: FieldValue.serverTimestamp(),
       });
     } catch (firestoreErr) {
       console.error("Error guardando carta en Firestore:", firestoreErr);
     }
 
-    return NextResponse.json({ respuesta }, { status: 200 });
+    return NextResponse.json(
+      {
+        respuesta: santaResult.respuesta,
+        nivel_espiritu_navideno: santaResult.nivel_espiritu_navideno,
+        personalidad: santaResult.personalidad,
+      },
+      { status: 200 }
+    );
   } catch (err) {
     console.error("Error en POST /api/carta:", err);
     return NextResponse.json(

@@ -22,6 +22,13 @@ function serializeTimestamp(value: unknown): string | null {
   return null;
 }
 
+function normalizeSpiritLevel(value: unknown): number | null {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return null;
+  }
+  return Math.min(10, Math.max(1, Math.round(value)));
+}
+
 export async function GET() {
   try {
     const db = getFirestoreClient();
@@ -38,6 +45,13 @@ export async function GET() {
         nombre: typeof data.nombre === "string" ? data.nombre : "Anónimo",
         ciudad: typeof data.ciudad === "string" ? data.ciudad : "",
         respuesta: typeof data.respuesta === "string" ? data.respuesta : "",
+        nivel_espiritu_navideno: normalizeSpiritLevel(
+          data.nivel_espiritu_navideno
+        ),
+        personalidad:
+          typeof data.personalidad === "string" && data.personalidad.trim()
+            ? data.personalidad.trim()
+            : null,
         createdAt: serializeTimestamp(data.createdAt),
       };
     });

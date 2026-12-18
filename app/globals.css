@@ -802,6 +802,43 @@ body {
   word-break: break-word;
 }
 
+.saved-fun-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.reply-fun-tags {
+  margin-bottom: 14px;
+}
+
+.saved-spirit-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #7d1317;
+  background: rgba(212, 163, 69, 0.24);
+  border: 1px solid rgba(212, 163, 69, 0.72);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.saved-personality-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--pine);
+  background: rgba(25, 74, 58, 0.11);
+  border: 1px solid rgba(25, 74, 58, 0.28);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
 @media (max-width: 960px) {
   .workspace-layout {
     grid-template-columns: 1fr;
