@@ -1,0 +1,8 @@
+{
+  "name": "Correo de Santa • Expreso del Polo Norte",
+  "description": "Correo de Santa Claus con Expreso del Polo Norte y respuestas generadas con Gemini (@google/genai)",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
